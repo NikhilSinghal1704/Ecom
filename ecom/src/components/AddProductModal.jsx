@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
-export default function AddProductModal({ open, onClose, userId, onProductAdded }) {
+export default function AddProductModal({ open, onClose, userId, onProductAdded, isUpdate = false, initialData = {}, productId }) {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -8,6 +8,20 @@ export default function AddProductModal({ open, onClose, userId, onProductAdded 
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (open && isUpdate && initialData) {
+      setFormData({
+        name: initialData.name || '',
+        description: initialData.description || '',
+        price: initialData.price != null ? String(initialData.price) : ''
+      })
+    }
+
+    if (open && !isUpdate) {
+      setFormData({ name: '', description: '', price: '' }) // clean form
+    }
+  }, [open])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -21,30 +35,44 @@ export default function AddProductModal({ open, onClose, userId, onProductAdded 
     e.preventDefault()
     setError('')
     setLoading(true)
-
     try {
-      const res = await fetch(`/api/Products?userId=${userId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...formData,
-          price: Number(formData.price)
+      let res
+      if (isUpdate) {
+        if (!productId) throw new Error('Missing product id for update')
+        res = await fetch(`/api/Products/${productId}?userId=${userId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            description: formData.description,
+            price: Number(formData.price)
+          })
         })
-      })
+      } else {
+        res = await fetch(`/api/Products?userId=${userId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ...formData,
+            price: Number(formData.price)
+          })
+        })
+      }
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}))
-        throw new Error(errorData.message || 'Failed to add product')
+        throw new Error(errorData.message || (isUpdate ? 'Failed to update product' : 'Failed to add product'))
       }
 
-      // Reset form
       setFormData({ name: '', description: '', price: '' })
-      onProductAdded() // Trigger refresh
-      onClose() // Close modal
+      onProductAdded() // refresh
+      onClose()
     } catch (err) {
-      setError(err.message || 'Error adding product')
+      setError(err.message || (isUpdate ? 'Error updating product' : 'Error adding product'))
     } finally {
       setLoading(false)
     }
@@ -56,7 +84,7 @@ export default function AddProductModal({ open, onClose, userId, onProductAdded 
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white p-6 rounded-lg w-full max-w-md">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">Add New Product</h2>
+          <h2 className="text-xl font-semibold">{isUpdate ? 'Update Product' : 'Add New Product'}</h2>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700"
@@ -129,7 +157,7 @@ export default function AddProductModal({ open, onClose, userId, onProductAdded 
               disabled={loading}
               className="bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600 disabled:opacity-50"
             >
-              {loading ? 'Adding...' : 'Add Product'}
+              {loading ? (isUpdate ? 'Updating...' : 'Adding...') : (isUpdate ? 'Update Product' : 'Add Product')}
             </button>
           </div>
         </form>

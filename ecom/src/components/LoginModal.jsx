@@ -35,7 +35,7 @@ export default function LoginModal({ open, onClose, onLogin, openSignup }) {
         role: data.role ?? data.Role,
         profileId: data.profileId ?? data.ProfileId
       }
-      console.log('Logged in user:', userObj)
+      // console.log('Logged in user:', userObj)
       onLogin(userObj)
       setLoading(false)
       onClose()

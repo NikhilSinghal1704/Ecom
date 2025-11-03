@@ -11,6 +11,7 @@ function App() {
   const [products, setProducts] = useState([])
   const [loadingProducts, setLoadingProducts] = useState(false)
   const [productsError, setProductsError] = useState('')
+  const [searchtext, setSearchtext] = useState('')
 
   // Login hook
   useEffect(() => {
@@ -19,7 +20,7 @@ function App() {
 
   const isCustomer = (u) => {
     if (!u) return false
-    return u.role === 0 || u.role === '0' || String(u.role).toLowerCase() === 'customer'
+    return u.role === 0 || String(u.role).toLowerCase() === 'customer'
   }
 
   // Product hook
@@ -102,10 +103,14 @@ function App() {
     }
   }
 
-  // Use fetchProducts in useEffect
   useEffect(() => {
     fetchProducts()
   }, [user])
+
+  const filteredProducts = products.filter(p => 
+    p.name.toLowerCase().includes(searchtext.toLowerCase()) || 
+    (p.description && p.description.toLowerCase().includes(searchtext.toLowerCase()))
+  );
 
   return (
     <>

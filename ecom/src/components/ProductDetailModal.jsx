@@ -45,7 +45,7 @@ export default function ProductDetailModal({ product, user, open, onClose }) {
       if (!res.ok) throw new Error('Failed to add review')
       
       setNewReview('')
-      fetchReviews() // Refresh reviews list
+      fetchReviews()
     } catch (ex) {
       setError('Error posting review: ' + ex.message)
     } finally {
@@ -67,7 +67,7 @@ export default function ProductDetailModal({ product, user, open, onClose }) {
         <section className="text-gray-600 body-font overflow-hidden p-6">
           <div className="w-full">
             <div className="lg:w-4/5 mx-auto flex flex-wrap">
-              <img alt={product.name} className="lg:w-1/2 w-full lg:h-auto h-64 object-cover object-center rounded" src={product.imageUrl || "https://dummyimage.com/400x400"} />
+              <img alt={product.name} className="lg:w-1/2 w-full lg:h-auto h-64 object-cover object-center rounded" src="https://dummyimage.com/400x400" />
               <div className="lg:w-1/2 w-full lg:pl-10 lg:py-6 mt-6 lg:mt-0">
                 <h2 className="text-sm title-font text-gray-500 tracking-widest">Seller: {product.dealer?.firstName} {product.dealer?.lastName}</h2>
                 <h1 className="text-gray-900 text-3xl title-font font-medium mb-1">{product.name}</h1>
@@ -80,7 +80,6 @@ export default function ProductDetailModal({ product, user, open, onClose }) {
                   </div>
                 </div>
 
-                {/* Reviews Section */}
                 <div className="mt-8">
                   <h3 className="text-lg font-semibold mb-4">Reviews</h3>
                   {error && <p className="text-red-500 mb-4">{error}</p>}
@@ -94,7 +93,6 @@ export default function ProductDetailModal({ product, user, open, onClose }) {
                     ))}
                   </div>
 
-                  {/* Add Review Form */}
                   {user?.role === 'customer' || user?.role === 0 ? (
                     <form onSubmit={handleSubmitReview} className="mt-4">
                       <textarea
